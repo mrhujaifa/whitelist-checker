@@ -2,6 +2,13 @@ import type { ChainConfig } from "./types";
 
 export const SUPPORTED_CHAIN_IDS = [42161, 1, 4663, 8453, 10] as const;
 const SUPPORTED_CHAIN_SET: ReadonlySet<number> = new Set(SUPPORTED_CHAIN_IDS);
+const ALCHEMY_HOST_BY_CHAIN: Readonly<Record<number, string>> = {
+  1: "eth-mainnet",
+  10: "opt-mainnet",
+  8453: "base-mainnet",
+  42161: "arb-mainnet",
+  4663: "robinhood-mainnet",
+};
 
 /**
  * CoinGecko ids for native tokens that are NOT ETH. Chains whose native token
@@ -36,6 +43,12 @@ function resolvePriceId(id: number, symbol: string, testnet: boolean): string | 
   const mapped = PRICE_ID_BY_CHAIN[id];
   if (mapped) return mapped;
   return !testnet && symbol === "ETH" ? "ethereum" : undefined;
+}
+
+export function resolveRpcUrl(id: number, fallback: string, apiKey?: string): string {
+  const host = ALCHEMY_HOST_BY_CHAIN[id];
+  const key = apiKey?.trim();
+  return host && key ? `https://${host}.g.alchemy.com/v2/${key}` : fallback;
 }
 
 interface ViemChainLike {
@@ -73,7 +86,11 @@ export function loadChains(): Promise<ChainConfig[]> {
         name: value.name,
         symbol,
         decimals: value.nativeCurrency.decimals,
-        rpcUrl: value.rpcUrls.default.http[0] ?? "",
+        rpcUrl: resolveRpcUrl(
+          value.id,
+          value.rpcUrls.default.http[0] ?? "",
+          process.env.NEXT_PUBLIC_ALCHEMY_API_KEY,
+        ),
         testnet,
         priceId: resolvePriceId(value.id, symbol, testnet),
       }];

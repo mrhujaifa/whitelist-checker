@@ -114,7 +114,7 @@ export function ChainPicker({
                   aria-label={`${c.name} RPC override`}
                   placeholder={c.rpcUrl || "RPC URL required"}
                   disabled={disabled}
-                  value={rpc[c.id] ?? ""}
+                  value={rpc[c.id] ?? c.rpcUrl}
                   onChange={(e) => onRpc(c.id, e.target.value.trim())}
                 />
               </div>

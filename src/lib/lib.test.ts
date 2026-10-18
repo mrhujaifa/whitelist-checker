@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseAddresses } from "./addresses";
-import { loadChains } from "./chains";
+import { loadChains, resolveRpcUrl } from "./chains";
 import { toAddressList, toCsv, toDetailedCsv } from "./csv";
 import { evaluateWallet } from "./evaluate";
 import { runPool } from "./pool";
@@ -139,6 +139,26 @@ describe("toCsv", () => {
 });
 
 describe("chains", () => {
+  it("builds the configured Alchemy mainnet endpoints without hardcoding credentials", () => {
+    const key = "test-key";
+    expect(resolveRpcUrl(4663, "fallback", key)).toBe(
+      "https://robinhood-mainnet.g.alchemy.com/v2/test-key",
+    );
+    expect(resolveRpcUrl(1, "fallback", key)).toBe(
+      "https://eth-mainnet.g.alchemy.com/v2/test-key",
+    );
+    expect(resolveRpcUrl(8453, "fallback", key)).toBe(
+      "https://base-mainnet.g.alchemy.com/v2/test-key",
+    );
+    expect(resolveRpcUrl(10, "fallback", key)).toBe(
+      "https://opt-mainnet.g.alchemy.com/v2/test-key",
+    );
+    expect(resolveRpcUrl(42161, "fallback", key)).toBe(
+      "https://arb-mainnet.g.alchemy.com/v2/test-key",
+    );
+    expect(resolveRpcUrl(4663, "fallback", "  ")).toBe("fallback");
+  });
+
   it("loads exactly the five supported mainnets in their configured order", async () => {
     const chains = await loadChains();
     const ids = chains.map((c) => c.id);

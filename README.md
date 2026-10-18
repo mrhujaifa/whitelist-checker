@@ -12,6 +12,7 @@ npm run build && npm start
 ```
 
 Optional: `COINGECKO_API_KEY` (free demo key) in `.env.local` for the CoinGecko price fallback.
+Optional: set `NEXT_PUBLIC_ALCHEMY_API_KEY` in `.env.local` to prefill the five supported RPC fields with Alchemy endpoints. This key is sent from the browser with RPC requests, so restrict it to your app's allowed origins and usage limits. Never commit the value.
 
 ## How it works
 
